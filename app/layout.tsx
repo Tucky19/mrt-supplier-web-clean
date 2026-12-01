@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { getLocale } from "next-intl/server";
 import GA4 from "@/components/analytics/GA4";
+import CampaignAttributionCapture from "@/components/analytics/CampaignAttributionCapture";
 import MetaPixel from "@/components/analytics/MetaPixel";
 import GA4PageView from "@/components/analytics/GA4PageView";
 import {
@@ -53,6 +54,9 @@ export default async function RootLayout({
             </Suspense>
           </>
         )}
+        <Suspense fallback={null}>
+          <CampaignAttributionCapture />
+        </Suspense>
         {children}
         <CookieConsent locale={lang} />
       </body>
