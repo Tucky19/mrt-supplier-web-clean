@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { issueMetaLeadReceipt } from "@/lib/analytics/meta-lead";
-import { safeEventParams } from "@/lib/analytics/contract";
+import { CAMPAIGN_CONSENT_HEADER } from "@/lib/analytics/campaign-attribution";
+import { rfqGrowthContext } from "@/lib/rfq/measurement";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { genRequestId } from "@/lib/rfq/id";
@@ -292,7 +293,9 @@ if (!RFQ_DEV_MOCK_ENABLED) {
         requestId,
         status: "new",
         submittedEventId: `rfq_submitted:${requestId}`,
-        growthContext: JSON.parse(JSON.stringify(safeEventParams(body.measurement ?? {}))) as Prisma.InputJsonValue,
+        growthContext: JSON.parse(JSON.stringify(rfqGrowthContext(
+          body.measurement, body.campaignAttribution, req.headers.get(CAMPAIGN_CONSENT_HEADER),
+        ))) as Prisma.InputJsonValue,
         source: "web",
         company: v.data.customer.company,
         name: v.data.customer.name,

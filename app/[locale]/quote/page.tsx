@@ -10,6 +10,8 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import SiteHeader from '@/components/layout/SiteHeader';
 import BulkAddToQuote from '@/components/quote/BulkAddToQuote';
 import CopyButton from '@/components/ui/CopyButton';
+import { CAMPAIGN_CONSENT_HEADER } from "@/lib/analytics/campaign-attribution";
+import { syncCampaignAttribution } from "@/lib/analytics/campaign-attribution-client";
 import { safeEventParams } from "@/lib/analytics/contract";
 import { growthFromMeta, anonymousSessionId } from "@/lib/analytics/growth";
 import { gaBeginCheckout, gaSubmitRFQ, gaViewCart, type GAItem } from '@/lib/analytics/ga';
@@ -258,11 +260,16 @@ export default function QuotePage() {
     setLoading(true);
 
     try {
+      const campaignAttribution = syncCampaignAttribution();
       const res = await fetch('/api/rfq', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(campaignAttribution ? { [CAMPAIGN_CONSENT_HEADER]: "accepted" } : {}),
+        },
         body: JSON.stringify({
           customer: form,
+          campaignAttribution,
           items,
           measurement: safeEventParams({locale,event_source:"quote_page",session_id:anonymousSessionId(),ecommerce:{items:dataLayerItems}}),
         }),
