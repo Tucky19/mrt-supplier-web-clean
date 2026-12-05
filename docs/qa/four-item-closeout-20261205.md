@@ -1,5 +1,51 @@
 # Four-item closeout, 2026-12-05
 
+## Latest Hosted QA — 2026-12-06 (Bangkok)
+
+**Decision: HOLD final visual/release acceptance.** Functional UI checks passed, but Vercel Image Optimization returns HTTP 402 `OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED` for some browser variants. No billing, image policy, merge or Production deployment was changed to mask this failure.
+
+Tested immutable deployment: `dpl_GHa4ZJybVUCD7BSqW2vYP4M7heVY`, Preview (`target=null`), SHA `bfa124d3272ae3e12a6c4ab74d96230ad40438d4`.
+URL: https://mrt-supplier-web-clean-lfcm-l135o1auj-tuckys-projects.vercel.app
+
+The owner separately approved the branch-only build condition and then a 23-hour shareable link for this deployment. The saved condition allows builds only for VERCEL_ENV=preview plus codex/mrt-four-item-closeout; five shell cases and the saved settings UI were verified. Temporary access expires 2026-12-06 17:54:15 Bangkok (10:54:15 UTC). The secret is omitted from repository files, screenshots and delivered artifacts. Broad Development env retrieval was not used; Deployment Protection remains enabled.
+
+### Hosted consent, attribution and RFQ reference context
+
+40 passed cases: TH/EN x 390/1440 x acceptance, rejection, withdrawal, delayed consent after leaving landing, 24h minus 1ms, exactly 24h, mock tags, duplicate UTM, first paid touch, and cross-tab withdrawal. Before 24h attribution is included; exactly at 24h it is omitted. Positive cases include the marketing-consent header; negative cases omit it. Every mocked payload retains C20500 -> P778994 reference metadata after quote reload.
+
+RFQ POSTs were intercepted and fulfilled inside Chromium before reaching the server. External requests and all other non-GET requests were blocked; no real RFQ, database write, notification, LINE message or analytics event was sent. This validates the hosted client and payload, not the deployed RFQ handler or live database retention. The earlier 18-group isolated API/mock regression remains the server-code evidence.
+
+Four additional persisted-header regressions passed: search -> add -> product detail -> reload -> quote, TH/EN x mobile/desktop. Quote badge remains 1 and references persist. No JS page errors or horizontal overflow in these final checks. LINE dialog inspection passed in the matrix without opening an external handoff.
+
+### Image blocker: reproduced on the Hosted Preview
+
+Raw /images/products/donaldson/p778994.jpg and p780036.jpg return 200. Browser image variants through /_next/image return 402; the placeholder variant at w=96 also returns 402 and body code OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED. The main product image can fall back to a placeholder and the related image can remain broken. Some cached/non-browser variants return 200, so a single successful image GET does not close this finding.
+
+Evidence: image-probe.json, response status/body code and screenshots in the delivered Hosted QA bundle. This is consistent with the platform's image usage/billing limitation, but the account's actual quota/billing state was not changed or independently audited. Owner must restore successful image delivery and rerun visual acceptance; no new fallback feature was introduced.
+Official reference: https://vercel.com/docs/image-optimization/limits-and-pricing
+
+### Hosted performance — current deployment only
+
+48 samples: six queries x two rounds x TH/EN x 390/1440. Measure Enter to first visible result card, normal network/CPU, fresh home navigation per query, all POST and external requests blocked. Repeated-query first-card text matched in every pair.
+
+| Scope | n | p50 | p95 |
+| --- | ---: | ---: | ---: |
+| All | 48 | 754.2 ms | 832.2 ms |
+| Mobile 390 | 24 | 743.3 ms | 832.2 ms |
+| Desktop 1440 | 24 | 762.7 ms | 826.1 ms |
+
+No hosted before baseline or explicit performance acceptance budget was available. These values do not establish a before/after improvement or prove no regression. They measure search interaction, not full-page load/LCP; the image 402 finding remains a separate blocker.
+
+### Evidence integrity and remaining gates
+
+The matrix resumed after a test-selector ambiguity (two responsive h1 nodes); the selector was corrected to the visible heading without changing app code. Passed TH390 results were retained, and remaining cases completed. Network counters are per final browser context; network-th-390 is the later visual-only context and excludes the earlier ten mocked submissions. An early GET timeout and a later GET retry are disclosed, not treated as app acceptance failures silently.
+
+Latest production deployment observed after QA remains dpl_3VRQGCSyh7fEAmhGreo6ecDmzHWh. Its CLI deployment does not expose a Git SHA, so Production SHA is still unverified. Bounded Preview runtime error/fatal logs returned no groups; this does not negate independently observed HTTP image failures. Verified-stock files remain unchanged from release; the validated 487-identity snapshot is preserved.
+
+This follow-up changes QA documentation only. Application code under test stays at bfa124d. PR #199 remains Draft; no existing PR was merged, closed or retargeted. The earlier PR disposition proposals remain recommendations, not executed decisions.
+
+## Earlier local QA history (hosted status below is superseded by the section above)
+
 Scope: RFQ reference context, verified stock preservation, Phase 2A attribution, final Preview QA. No feature additions, merge, production deployment, real RFQ, ad activation or permission changes.
 
 ## RFQ
