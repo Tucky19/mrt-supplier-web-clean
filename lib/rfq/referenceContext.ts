@@ -127,8 +127,8 @@ export function mergeRfqReferenceContext(
   const rawGrowth = incoming?.growth ?? existing?.growth;
   const growth = rawGrowth ? safeGrowthContext(rawGrowth) : undefined;
   if (contexts.length === 0) return growth ? { source:"growth_attribution",growth } : undefined;
-  if (contexts.length === 1) return { ...contexts[0], growth };
-  return { source: "product_search_references", references: contexts, growth };
+  if (contexts.length === 1) return { ...contexts[0], ...(growth ? { growth } : {}) };
+  return { source: "product_search_references", references: contexts, ...(growth ? { growth } : {}) };
 }
 
 export function getRfqReferenceContextKey(meta: unknown): string {
