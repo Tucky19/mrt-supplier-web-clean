@@ -37,3 +37,11 @@ Found and fixed a streamed-header hydration mismatch: QuoteProvider could finish
 Final production build, TypeScript and header ESLint pass. Real Chromium checks passed at TH/EN x 390/1440: approved landing UTM capture after Accept, quote persistence across reload, withdrawal through the actual cookie settings UI, storage removal after reload, and product P778994 with no horizontal overflow and no page errors. Four further browser cases passed C20500 -> P778994 cross-reference metadata, reload persistence and LINE dialog inspection. Zero RFQ attempts; all non-GET and external requests blocked. Local analytics POST attempts were blocked before reaching any server; no claim of zero attempted analytics events.
 
 Hosted Preview attempt at 33a9b60: dpl_5HL68STzyR6UCN8WEi5aTBzD3HT9, target null (Preview), canceled. Build logs explicitly show Running exit 0 and canceled because Ignored Build Step returned 0. A requested per-deployment ignore-command override was rejected by automatic approval review because it might persistently change project settings; it was not applied. No settings or permissions changed. Hosted UTM, mobile/desktop acceptance and paired hosted latency remain blocked. Owner must allow an isolated Preview build without changing persistent project settings, or separately authorize a reviewed setting change. Production SHA also remains unverified because the current CLI deployment exposes no Git SHA.
+
+## Paired local performance
+Baseline 82518d8 versus final executable changes in 205d35e. Same local machine and dependency installation, production builds, fresh Chromium contexts, TH/EN at 390/1440, six queries, two alternating Before/After and After/Before rounds in each group. 48 samples per variant. Measure Enter to first visible result card, including browser automation overhead. All first-card text identities matched. No network/CPU throttling.
+
+- Before: p50 160.1 ms, p95 194.4 ms.
+- After: p50 160.0 ms, p95 193.0 ms.
+
+Difference is small and does not establish a speedup or hosted latency acceptance. Raw samples and screenshots are delivered separately. Hosted comparison remains blocked by the ignored build step. No original open PR was closed or merged; #199 is the new incremental correction PR.
