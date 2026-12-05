@@ -22,6 +22,8 @@ const approvedTags = {
 
 function safeField(key: Field, value: unknown): value is string {
   if (typeof value !== "string" || /[^A-Za-z0-9_-]/.test(value)) return false;
+  // Synthetic labels belong only to the isolated test harness, never a deployed build.
+  if (process.env.NODE_ENV !== "test" && /^(?:mrt_mock_|mock_)/.test(value)) return false;
   if (key === "meta_campaign_id") return /^[1-9][0-9]{15,24}$/.test(value);
   if (key === "utm_source" || key === "utm_medium") return /^[a-z][a-z0-9_-]{0,31}$/.test(value);
   return value.length <= 80 && approvedTags[key].has(value);

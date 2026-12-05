@@ -4,7 +4,8 @@
     "deploymentEnabled": {
       "fix/verified-direct-search-cards": false,
       "review/search-cards-release-readiness": false,
-      "work/phase2a-campaign-attribution": false
+      "work/phase2a-campaign-attribution": false,
+      "codex/mrt-four-item-closeout": false
     }
   }
 }

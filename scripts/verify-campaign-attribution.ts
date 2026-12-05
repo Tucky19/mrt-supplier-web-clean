@@ -11,6 +11,8 @@ const meta = "utm_source=facebook&utm_medium=paid_social&utm_campaign=mrt_mock_m
 const google = "utm_source=google&utm_medium=cpc&utm_campaign=mrt_mock_google&utm_id=mock_google_a";
 const consentKey = "mrt_cookie_consent";
 const capture = (query: string) => readLandingAttribution(new URLSearchParams(query), Date.now());
+const originalNodeEnv = process.env.NODE_ENV;
+Object.assign(process.env, { NODE_ENV: "test" });
 const snapshot = capture(meta)!;
 const measurement = {
   session_id: "anon:12345678-1234-1234-1234-123456789abc",
@@ -45,6 +47,20 @@ async function main() {
     }
     assert.equal(validateCampaignAttribution({ ...snapshot, fbclid: "synthetic" }), undefined);
     assert.equal(capture(meta + "&fbclid=synthetic")!["fbclid" as keyof typeof snapshot], undefined);
+  });
+
+  check("deployed builds reject mock labels while approved campaign stays valid", () => {
+    try {
+      Object.assign(process.env, { NODE_ENV: "production" });
+      assert.equal(validateCampaignAttribution(snapshot), undefined);
+      assert.equal(capture(google), undefined);
+      const landing = capture(meta);
+      assert.equal(landing?.utm_campaign, undefined);
+      assert.equal(landing?.utm_id, undefined);
+      assert.equal(capture("utm_source=facebook&utm_medium=paid_social&utm_campaign=th_aircompressor_smalltest_2026q4&utm_id=mrt_2026q4")?.utm_campaign, "th_aircompressor_smalltest_2026q4");
+    } finally {
+      Object.assign(process.env, { NODE_ENV: "test" });
+    }
   });
 
   class StorageMock {
@@ -230,6 +246,8 @@ async function main() {
     });
     console.log(`PASS ${cases} groups; zero real database, notification or analytics requests`);
   } finally {
+    if (originalNodeEnv === undefined) Reflect.deleteProperty(process.env, "NODE_ENV");
+    else Object.assign(process.env, { NODE_ENV: originalNodeEnv });
     cleanup?.();
     module._load = originalLoad;
     Date.now = originalNow;

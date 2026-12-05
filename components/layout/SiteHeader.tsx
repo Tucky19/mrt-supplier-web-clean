@@ -2,11 +2,16 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
 import TrackedLineLink from '@/components/analytics/TrackedLineLink';
 import { useQuote } from '@/providers/QuoteProvider';
+
+// A streamed header can hydrate after QuoteProvider has loaded browser storage.
+const subscribeHydration = () => () => {};
+const clientHydrated = () => true;
+const serverHydrated = () => false;
 
 const LINE_URL = 'https://lin.ee/PsQGAuu';
 const lightFocusClass =
@@ -20,6 +25,7 @@ type Props = {
 export default function SiteHeader({ locale }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const { ready, totalItems } = useQuote();
+  const hydrated = useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const locales = ['th', 'en'] as const;
@@ -246,12 +252,12 @@ export default function SiteHeader({ locale }: Props) {
 
           <Link
             href={`/${locale}/quote`}
-            aria-label={ready && totalItems > 0 ? `${text.requestQuote}, ${text.quoteCount}` : text.requestQuote}
+            aria-label={hydrated && ready && totalItems > 0 ? `${text.requestQuote}, ${text.quoteCount}` : text.requestQuote}
             className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-[var(--mrt-radius-md)] bg-[var(--color-primary)] px-3 py-2 text-sm font-semibold text-[var(--color-text-inverse)] hover:bg-[var(--color-primary-hover)] sm:min-h-0 sm:px-4 ${lightFocusClass}`}
           >
             <span className="sm:hidden">{isThai ? 'RFQ' : 'Quote'}</span>
             <span className="hidden sm:inline">{text.requestQuote}</span>
-            {ready && totalItems > 0 ? (
+            {hydrated && ready && totalItems > 0 ? (
               <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--color-surface)] px-1.5 py-0.5 text-[11px] font-bold leading-none text-[var(--color-primary-hover)]">
                 {totalItems > 99 ? '99+' : totalItems}
               </span>
