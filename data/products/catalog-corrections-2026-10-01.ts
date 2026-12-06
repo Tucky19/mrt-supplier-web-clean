@@ -211,5 +211,31 @@ export function applyCatalogCorrections(product: Product): Product {
       sourceNote: [result.sourceNote, `Boss confirmed ${latestPdf.source} on ${latestPdf.checkedAt}; SHA256 ${latestPdf.sha256}. Only explicit PDF attributes used; missing Thread Size and Overall Length left blank.`].filter(Boolean).join("; "),
     };
   }
+  // Boss confirmed complete air-filter set interchangeability on 2026-12-06.
+  // This is MRT evidence, not Donaldson approval of individual element interchange.
+  const xe135Pairs: Record<string, { partNo: string; relation: "outer" | "inner" }> = {
+    P780522: { partNo: "P780523", relation: "inner" },
+    P780523: { partNo: "P780522", relation: "outer" },
+    R005709: { partNo: "R005714", relation: "inner" },
+    R005714: { partNo: "R005709", relation: "outer" },
+  };
+  const xe135Pair = result.brand.toLowerCase() === "donaldson" ? xe135Pairs[result.partNo] : undefined;
+  if (xe135Pair) {
+    const setNote = "MRT Supplier ยืนยันว่า ชุดกรองอากาศ XCMG XE135C (P780522 + P780523) และ XE135D (R005709 + R005714) ใช้ทดแทนกันได้ทั้งชุด / MRT Supplier confirms these complete air filter sets are interchangeable. Individual cross-set element interchange is not confirmed.";
+    const existingPairs = result.pairedParts ?? [];
+    result = {
+      ...result,
+      description: [result.description, setNote].filter(Boolean).join(" "),
+      shortDescription: [result.shortDescription, setNote].filter(Boolean).join(" "),
+      sourceNote: [result.sourceNote, "Owner confirmation: Boss, 2026-12-06; XE135C/XE135D complete-set interchange only. Not a manufacturer interchange approval."].filter(Boolean).join("; "),
+      pairedParts: [
+        ...existingPairs.map(pair => pair.partNo === xe135Pair.partNo
+          ? { ...pair, note: [pair.note, setNote].filter(Boolean).join(" ") }
+          : pair),
+        ...(existingPairs.some(pair => pair.partNo === xe135Pair.partNo)
+          ? [] : [{ ...xe135Pair, note: setNote }]),
+      ],
+    };
+  }
   return result;
 }
