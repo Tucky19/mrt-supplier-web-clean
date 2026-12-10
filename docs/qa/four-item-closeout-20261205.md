@@ -1,5 +1,44 @@
 # Four-item closeout, 2026-12-05
 
+## Latest follow-up — 2026-12-10 (Bangkok)
+
+**Image delivery passes the focused Preview acceptance. Overall release remains on HOLD.** This section supersedes the image blocker below for the deployment tested here; older performance and 40-case matrix results remain historical.
+
+Tested application SHA: `e75b9b097bb63e6f6f539d5e1a45510a9591844a`.
+Immutable Preview: `dpl_AKr1TY2BmnnLXpJdHtZFP3XtVfGW`, READY, target=null.
+URL: https://mrt-supplier-web-clean-lfcm-6rcirxltd-tuckys-projects.vercel.app
+
+### Change and cost boundary
+
+Reproduced the old Preview optimizer failure today: source P778994/P780036 photos returned 200, while product and placeholder optimization variants returned 402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED. The patch serves existing checked-in assets directly with Next images.unoptimized and registers the two existing Donaldson filenames. Net application diff: four added lines across next.config.ts and lib/products/image.ts. No stock/catalog records, billing plan, paid service, spending limit, protection or roles changed. No fee-bearing upgrade was requested or made.
+
+The image policy applies to the application configuration, including any future release if separately approved; only Preview was deployed now. This avoids the failing optimizer path; it does not restore the account's optimizer quota. The original photos are 17,831 and 163,077 bytes. Larger originals may increase transfer and affect page-load performance. Actual billing/quota could not be independently audited (billing API costs_not_found; dashboard not signed in), so this is not a guarantee of zero metered traffic cost. No further paid action is authorized.
+
+### Newly executed evidence
+
+- Vercel build completed successfully in 48s; Preview READY.
+- TypeScript without incremental state and scoped ESLint passed. Local webpack compiled, then its worker spawn was denied (EPERM); local full build completion is not claimed.
+- Verified-stock verifier passed 487 exact identities; the three stock files remain identical to the fetched stock release. This preserves the reviewed snapshot, not physical inventory today.
+- RFQ reference-context regression and campaign-attribution 18 mock groups passed, without real RFQ, database, notification or analytics requests.
+- HTTP GET audit: eight TH/EN product/search pages returned 200; every rendered image source avoided /_next/image; five distinct discovered image assets returned 200 with image content types.
+- Actual Chrome visual checks: TH/EN at 390 and 1440 pixels, P778994 main and P780036 paired photo loaded (natural widths 447 and 700); no horizontal overflow. Mobile TH and EN and desktop EN screenshots were observed. Captured browser error/warning log query returned an empty list.
+- Preview error/fatal runtime log query, latest 30m, returned no groups. This bounded result does not establish zero requests/errors outside the window.
+
+No RFQ was submitted. Optional cookies were rejected in the manual session; the manual browser session did not provide the earlier harness's interception guarantees. The headless Chromium runner was blocked by spawn EPERM, so the 40-case hosted matrix and 48-sample search benchmark were not rerun on this SHA. Old timings do not prove performance of the new direct-image policy.
+
+### Current state and remaining gates
+
+Freshly fetched main: 11876f7177ca05bc20321683a50099e23a2e5a44; stock release: cce01165dfcfbc8350cff64b4ed2018a5df1f5a3. Branch updates used an expected-SHA guard and no force. The dirty original checkout was not edited.
+
+PRs #198 and #199 remain Draft/open/unmerged. #199 continues to target #198; retain both for review. Other PR disposition suggestions below are historical recommendations, not executed closures or freshly reassessed code reviews.
+
+Latest Production remains dpl_3VRQGCSyh7fEAmhGreo6ecDmzHWh, READY, with no Git SHA exposed in the inspected metadata. Production SHA remains unverified. No Production deployment, merge, real RFQ or ad activation was performed. Full current-SHA hosted matrix/performance and independent Production SHA evidence remain open gates.
+
+Evidence bundle: outputs/dec10-image-qa; raw HTTP probes and manually observed responsive image records. Secrets and temporary share tokens are omitted.
+
+
+
+
 ## Latest Hosted QA — 2026-12-06 (Bangkok)
 
 **Decision: HOLD final visual/release acceptance.** Functional UI checks passed, but Vercel Image Optimization returns HTTP 402 `OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED` for some browser variants. No billing, image policy, merge or Production deployment was changed to mask this failure.
