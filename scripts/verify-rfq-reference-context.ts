@@ -108,4 +108,12 @@ assert.equal(
   "a retry must match any equivalent RFQ inside the duplicate window, not only the newest one",
 );
 
+assert.equal(Object.hasOwn(mergedContexts!, "growth"), false);
+assert.equal(mergeRfqReferenceContext(undefined, undefined), undefined);
+const growth = { locale: "th" as const, search_term: "P551864" };
+const withGrowth = mergeRfqReferenceContext({ ...fs1242Context, growth }, laterContext)!;
+assert.equal(withGrowth.growth?.locale, "th");
+assert.equal(withGrowth.growth?.search_term, "P551864");
+assert.deepEqual(getRfqReferenceContexts(withGrowth), getRfqReferenceContexts(mergedContexts));
+assert.equal(getRfqReferenceContextKey(JSON.parse(JSON.stringify(mergedContexts))), getRfqReferenceContextKey(mergedContexts));
 console.log("RFQ reference-context verification passed.");

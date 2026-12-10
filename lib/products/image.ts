@@ -215,6 +215,8 @@ const PRODUCT_IMAGE_FILES = {
     "p557380.jpg",
     "p558600.jpg",
     "p601886.jpg",
+    "p778994.jpg",
+    "p780036.jpg",
     "p780522.jpg",
     "p780523.jpg",
     "p812924.jpg",
